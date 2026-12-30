@@ -273,6 +273,16 @@ describe('template rig detection', () => {
     expect(mappings.size).toBe(mixamo_rig().length)
   })
 
+  it('maps a Mixamo rig with a numbered prefix', () => {
+    const source = BoneChainResolver.build_metadata(mesh2motion_rig())
+    const target = BoneChainResolver.build_metadata(mixamo_rig('mixamorig5'))
+    const mappings = MixamoMapper.map_mixamo_bones(source, target)
+
+    expect(mappings.get('mixamorig5LeftForeArm')).toBe('lowerarm_l')
+    expect(mappings.get('mixamorig5LeftHandIndex1')).toBe('index_01_l')
+    expect(mappings.size).toBe(mixamo_rig().length)
+  })
+
   it('builds retarget chains from the rig\'s real bone names, not the template\'s', () => {
     // Regression: the retargeter used to feed a detected Mixamo rig a hardcoded
     // chain config spelling every bone "mixamorigX". A rig exported without the
