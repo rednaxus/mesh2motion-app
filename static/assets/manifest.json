@@ -4633,6 +4633,56 @@
         }
       ]
     },
+    "iguana": {
+      "fps": 24,
+      "model": {
+        "file": "iguana/model.glb",
+        "hash": "ca9d6d17bdd1d30f"
+      },
+      "skeleton": {
+        "file": "iguana/skeleton.glb",
+        "hash": "bd231e25824fa3ce"
+      },
+      "variations": [],
+      "animations": [
+        {
+          "name": "Idle",
+          "file": "iguana/animations/idle.glb",
+          "hash": "6ee0cccac1249cfa",
+          "tags": [],
+          "loop": true,
+          "root_motion": false,
+          "fps": 24,
+          "frame_count": 120,
+          "duration": 4.9583,
+          "source": "rigs/iguana/animation-iguana-idle.blend"
+        },
+        {
+          "name": "Rest Pose",
+          "file": "iguana/animations/rest-pose.glb",
+          "hash": "53c730adf35061bb",
+          "tags": [],
+          "loop": true,
+          "root_motion": false,
+          "fps": 24,
+          "frame_count": 7,
+          "duration": 0.25,
+          "source": "rigs/iguana/animation-iguana-rest-pose.blend"
+        },
+        {
+          "name": "Walk",
+          "file": "iguana/animations/walk.glb",
+          "hash": "ebe7feca11464f0e",
+          "tags": [],
+          "loop": true,
+          "root_motion": false,
+          "fps": 24,
+          "frame_count": 50,
+          "duration": 2.0417,
+          "source": "rigs/iguana/animation-iguana-walk.blend"
+        }
+      ]
+    },
     "kaiju": {
       "fps": 30,
       "model": {

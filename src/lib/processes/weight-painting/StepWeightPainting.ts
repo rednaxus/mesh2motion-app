@@ -38,7 +38,8 @@ export class StepWeightPainting extends EventTarget {
     spider: ['Idle', 'Walk', 'Jump', 'Attack'],
     snake: ['Idle', 'Coiled', 'Dance', 'Side winding'],
     fish: ['Idle', 'Swim Horizontal', 'Swim Vertical', 'Bite'],
-    horse: ['Idle', 'Walk', 'Trot', 'Run']
+    horse: ['Idle', 'Walk', 'Trot', 'Run'],
+    iguana: ['Idle', 'Walk']
   }
 
   private readonly ui: UI = UI.getInstance()

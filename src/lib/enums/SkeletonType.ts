@@ -9,6 +9,7 @@ export enum SkeletonType {
   Snake = 'snake',
   Fish = 'fish',
   Horse = 'horse',
+  Iguana = 'iguana',
   Error = 'error',
   None = 'none'
 }

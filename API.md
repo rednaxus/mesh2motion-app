@@ -50,7 +50,7 @@ Returns an array of rigs:
 | `animation_count` | Number of animation clips for the rig |
 | `animations_url` | Full URL for this rig's animations file |
 
-Current rig ids: `human`, `fox`, `bird`, `dragon`, `kaiju`, `spider`, `snake`, `fish`, `horse`.
+Current rig ids: `human`, `fox`, `bird`, `dragon`, `kaiju`, `spider`, `snake`, `fish`, `horse`, `iguana`.
 
 ### Get a single rig
 

@@ -133,6 +133,14 @@ const rig_settings: RigSettings[] = [
     animation_preview_folder: 'horse',
     position_tracking_bone_name: 'hips',
     skeleton_template_image_url: 'rig-reference/horse.png'
+  },
+  {
+    skeleton_type: SkeletonType.Iguana,
+    manifest_key: 'iguana',
+    rig_display_name: 'Iguana',
+    animation_preview_folder: 'iguana',
+    position_tracking_bone_name: 'hips',
+    skeleton_template_image_url: 'rig-reference/iguana.png'
   }
 ]
 
