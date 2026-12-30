@@ -92,7 +92,8 @@ export class AnimationUtility {
   private static is_rotation_or_position_tracking_track (track: KeyframeTrack,
     position_tracking_bone_name: string | undefined): boolean {
     return track.name.includes('quaternion') ||
-      track.name.toLowerCase().includes(position_tracking_bone_name + '.position')
+      (position_tracking_bone_name !== undefined &&
+        track.name.toLowerCase().includes(`${position_tracking_bone_name.toLowerCase()}.position`))
   }
 
   static apply_arm_extension_warp (animation_clips: TransformedAnimationClipPair[], percentage: number): void {

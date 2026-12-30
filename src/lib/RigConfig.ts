@@ -219,7 +219,7 @@ function create_entry (settings: RigSettings): RigConfigEntry | undefined {
 }
 
 /**
- * Single source of truth for every supported rig type.
+ * Single source of truth for every supported rig type, plus the rigs a user loads from their own files.
  * Combines the app-specific settings above with the asset manifest exported from the assets repository.
  * To add a new rig, export it from the assets repository, then append one entry to `rig_settings`.
  */
@@ -229,14 +229,31 @@ export class RigConfig {
     .map(create_entry)
     .filter((entry): entry is RigConfigEntry => entry !== undefined)
 
+  // Rigs the user loaded from their own files. Kept out of `all`, which also feeds the public API,
+  // the Explore page and retargeting. Lookups by key or type find both kinds
+  private static custom_rigs: RigConfigEntry[] = []
+
+  static custom (): readonly RigConfigEntry[] {
+    return this.custom_rigs
+  }
+
+  static register_custom (entry: RigConfigEntry): void {
+    this.custom_rigs.push(entry)
+  }
+
+  static unregister_custom (rig_key: string): void {
+    this.custom_rigs = this.custom_rigs.filter(rig => rig.skeleton_type !== rig_key as SkeletonType)
+  }
+
   /** Look up a rig by its SkeletonType enum value (which is also used as the key). */
   static by_key (rig_key: string): RigConfigEntry | undefined {
-    return this.all.find(r => r.skeleton_type === rig_key as SkeletonType)
+    return this.by_skeleton_type(rig_key as SkeletonType)
   }
 
   /** Look up a rig by its SkeletonType enum value. */
   static by_skeleton_type (skeleton_type: SkeletonType): RigConfigEntry | undefined {
-    return this.all.find(r => r.skeleton_type === skeleton_type)
+    return this.all.find(r => r.skeleton_type === skeleton_type) ??
+      this.custom_rigs.find(r => r.skeleton_type === skeleton_type)
   }
 
   /** Get the rig GLB file path for a given skeleton type. Returns undefined for Error/None. */

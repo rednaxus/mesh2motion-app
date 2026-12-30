@@ -27,6 +27,9 @@ export class UI {
   dom_load_skeleton_button: HTMLButtonElement | null = null
   dom_skeleton_edit_tools: HTMLElement | null = null
   dom_skeleton_drop_type: HTMLSelectElement | null = null
+  dom_load_custom_rig_button: HTMLButtonElement | null = null
+  dom_custom_rig_input: HTMLInputElement | null = null
+  dom_remove_custom_rig_button: HTMLButtonElement | null = null
   dom_hand_skeleton_options: HTMLElement | null = null
   dom_hand_skeleton_selection: HTMLSelectElement | null = null
   dom_mirror_skeleton_checkbox: HTMLInputElement | null = null
@@ -177,6 +180,9 @@ export class UI {
     this.dom_load_skeleton_button = document.querySelector('#load-skeleton-button')
     this.dom_skeleton_edit_tools = document.querySelector('#skeleton-step-actions')
     this.dom_skeleton_drop_type = document.querySelector('#skeleton-selection')
+    this.dom_load_custom_rig_button = document.querySelector('#load-custom-rig-button')
+    this.dom_custom_rig_input = document.querySelector('#custom-rig-input')
+    this.dom_remove_custom_rig_button = document.querySelector('#remove-custom-rig-button')
     this.dom_hand_skeleton_options = document.querySelector('#hand-skeleton-options')
     this.dom_hand_skeleton_selection = document.querySelector('#hand-skeleton-selection')
     this.dom_mirror_skeleton_checkbox = document.querySelector('#mirror-skeleton')

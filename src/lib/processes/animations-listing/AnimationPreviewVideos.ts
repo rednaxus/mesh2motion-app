@@ -10,7 +10,7 @@ export class AnimationPreviewVideos {
 
   /**
    * URL of the preview video for a library animation. Custom imports have no preview.
-   * @returns null if the rig is not in RigConfig
+   * @returns null if the rig is not in RigConfig, or has no previews (rigs the user loaded)
    */
   static preview_src (skeleton_type: SkeletonType, theme_name: string, animation_name: string): string | null {
     const preview_folder: string | undefined = RigConfig.by_skeleton_type(skeleton_type)?.animation_preview_folder
@@ -18,6 +18,7 @@ export class AnimationPreviewVideos {
       console.error('Unknown skeleton type for animation previews. Add the rig to RigConfig.ts.')
       return null
     }
+    if (preview_folder === '') return null
     return `../animpreviews/${preview_folder}/${theme_name}_${animation_name}.mp4`
   }
 

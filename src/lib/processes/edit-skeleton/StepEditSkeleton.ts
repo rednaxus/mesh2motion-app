@@ -150,10 +150,13 @@ export class StepEditSkeleton extends EventTarget {
 
   private update_skeleton_template_image(skeleton_type: SkeletonType): void {
     // figure out where the template image URL is at from the Rig Config
-    const rig_config_entry = RigConfig.all.find(entry => entry.skeleton_type === skeleton_type)
+    const rig_config_entry = RigConfig.by_skeleton_type(skeleton_type)
 
     this.dom_template_image = document.getElementById('skeleton-template-image')
-    if (this.dom_template_image !== null && rig_config_entry !== undefined) {
+    const image_url = rig_config_entry?.skeleton_template_image_url ?? ''
+    if (this.dom_template_image !== null) {
+      // rigs the user loaded don't have a reference image
+      this.dom_template_image.style.display = image_url === '' ? 'none' : ''
       // Remove existing click handler to avoid duplicates
       this.dom_template_image.onclick = null
 
@@ -161,7 +164,7 @@ export class StepEditSkeleton extends EventTarget {
       this.dom_template_image.onclick = () => {
         const dialog = new ModalDialog(
           'Rig Template',
-          `<img class="ignore-filters" src="${rig_config_entry.skeleton_template_image_url}" style="max-width: 100%; height: auto; border-radius: 8px;">`
+          `<img class="ignore-filters" src="${image_url}" style="max-width: 100%; height: auto; border-radius: 8px;">`
         )
         dialog.show()
       }

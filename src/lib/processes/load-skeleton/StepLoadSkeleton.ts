@@ -4,10 +4,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { SkeletonType, type HandSkeletonType } from '../../enums/SkeletonType.js'
 import { RigConfig } from '../../RigConfig.ts'
 import { DOMUtilities } from '../../DOMUtilities.ts'
+import { type RigConfigEntry } from '../../interfaces/RigConfigEntry.ts'
 import type GLTFResult from './interfaces/GLTFResult.ts'
 import { add_origin_markers, remove_origin_markers } from './OriginMarkerManager'
 import { add_preview_skeleton, remove_preview_skeleton } from './PreviewSkeletonManager.ts'
 import { HandHelper } from './HandHelper.ts'
+import { CustomRigDialogs } from '../../custom-rigs/CustomRigDialogs.ts'
+import { CustomRigError, CustomRigImporter } from '../../custom-rigs/CustomRigImporter.ts'
+import { CustomRigRegistry } from '../../custom-rigs/CustomRigRegistry.ts'
 
 // Note: EventTarget is a built-ininterface and do not need to import it
 export class StepLoadSkeleton extends EventTarget {
@@ -124,6 +128,7 @@ export class StepLoadSkeleton extends EventTarget {
     if (this.ui.dom_skeleton_drop_type !== null) {
       DOMUtilities.populate_skeleton_select(this.ui.dom_skeleton_drop_type)
     }
+    this.add_custom_rig_event_listeners()
 
     // Add event listener for skeleton type changes to show/hide hand options
     if (this.ui.dom_skeleton_drop_type !== null) {
@@ -134,6 +139,7 @@ export class StepLoadSkeleton extends EventTarget {
 
         // hand options only apply to human skeletons, so we need to show/hide when skeleton type changes
         this.toggle_ui_hand_skeleton_options()
+        this.toggle_ui_remove_custom_rig()
 
         // remove the "select a skeleton" option if we picked something else
         if (this.has_select_skeleton_ui_option()) {
@@ -192,6 +198,91 @@ export class StepLoadSkeleton extends EventTarget {
       this.update_skeleton_scale_to_value(1.0)
     })
 
+  }
+
+  // only the create page has these buttons
+  private add_custom_rig_event_listeners (): void {
+    const load_button = this.ui.dom_load_custom_rig_button
+    const file_input = this.ui.dom_custom_rig_input
+    if (load_button === null || file_input === null) return
+
+    CustomRigRegistry.load_saved()
+      .then(() => { this.repopulate_skeleton_select() })
+      .catch((err) => { console.warn('Could not read saved custom rigs', err) })
+
+    load_button.addEventListener('click', () => { file_input.click() })
+    file_input.addEventListener('change', () => {
+      const file = file_input.files?.[0]
+      file_input.value = '' // lets the same file be picked again
+      if (file === undefined) return
+
+      load_button.disabled = true
+      this.import_custom_rig(file)
+        .catch((err) => {
+          console.error('error importing custom rig: ', err)
+          CustomRigDialogs.show_message('Could not add rig',
+            err instanceof CustomRigError ? err.message : 'Something went wrong while reading this rig.')
+        })
+        .finally(() => { load_button.disabled = false })
+    })
+
+    this.ui.dom_remove_custom_rig_button?.addEventListener('click', () => {
+      this.remove_selected_custom_rig().catch((err) => {
+        console.error('error removing custom rig: ', err)
+        CustomRigDialogs.show_message('Could not remove rig', 'This browser did not allow the saved rig to be deleted.')
+      })
+    })
+  }
+
+  private async import_custom_rig (file: File): Promise<void> {
+    const rig = await CustomRigImporter.import_file(file)
+    const choices = await CustomRigDialogs.confirm_import(rig)
+    if (choices === null) return
+
+    const was_saved = await CustomRigRegistry.add({ ...rig, ...choices })
+    this.repopulate_skeleton_select(rig.id)
+    this.ui.dom_skeleton_drop_type?.dispatchEvent(new Event('change'))
+
+    if (!was_saved) {
+      CustomRigDialogs.show_message('Rig not saved',
+        'You can use this rig now, but it could not be saved in this browser. You will need to load it again next time.')
+    }
+  }
+
+  private async remove_selected_custom_rig (): Promise<void> {
+    const rig = this.selected_custom_rig()
+    if (rig === undefined || !await CustomRigDialogs.confirm_remove(rig.rig_display_name)) return
+
+    await CustomRigRegistry.remove(rig.skeleton_type)
+    // nothing is selected anymore, so go back to how the step looks before picking a skeleton
+    remove_preview_skeleton(this._main_scene)
+    this.repopulate_skeleton_select()
+    this.toggle_ui_hand_skeleton_options()
+    this.allow_proceeding_to_next_step(false)
+    if (this.ui.dom_scale_skeleton_controls !== null) {
+      this.ui.dom_scale_skeleton_controls.style.display = 'none'
+    }
+  }
+
+  private selected_custom_rig (): RigConfigEntry | undefined {
+    const selected = this.ui.dom_skeleton_drop_type?.value
+    return RigConfig.custom().find(rig => rig.skeleton_type === selected as SkeletonType)
+  }
+
+  /** Rebuilds the list after custom rigs change. Keeps the current selection if it is still there. */
+  private repopulate_skeleton_select (selected: string | undefined = this.ui.dom_skeleton_drop_type?.value): void {
+    const select = this.ui.dom_skeleton_drop_type
+    if (select === null) return
+    const is_available = selected !== undefined && RigConfig.by_key(selected) !== undefined
+    DOMUtilities.populate_skeleton_select(select, !is_available, true)
+    if (is_available) select.value = selected
+    this.toggle_ui_remove_custom_rig()
+  }
+
+  private toggle_ui_remove_custom_rig (): void {
+    if (this.ui.dom_remove_custom_rig_button !== null) {
+      this.ui.dom_remove_custom_rig_button.style.display = this.selected_custom_rig() === undefined ? 'none' : ''
+    }
   }
 
   private update_skeleton_scale_to_value (new_value: number): void {

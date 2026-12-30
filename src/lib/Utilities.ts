@@ -124,6 +124,12 @@ export class Utility {
     obj.removeFromParent()
   }
 
+  /** Makes text safe to place inside an HTML template, including in a quoted attribute */
+  static escape_html (text: string): string {
+    const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
+    return text.replace(/[&<>"']/g, character => entities[character])
+  }
+
   /**
    * A "leaf" bone is an orientation-only tip at the end of a chain (finger/toe
    * tips, head top, tail/ear/wing tips). These are not meant to be animated, so

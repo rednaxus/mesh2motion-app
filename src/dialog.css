@@ -531,3 +531,15 @@
   }
 }
 
+
+.custom-rig-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+
+.custom-rig-form label {
+  display: flex;
+  flex-direction: column;
+}

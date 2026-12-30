@@ -6,6 +6,8 @@ import { type AnimationEntry } from './interfaces/AnimationEntry'
 import { type AnimationExportSelection, type AnimationMirrorExportMode } from './interfaces/AnimationExportSelection'
 import { AnimationRequestDialog } from '../../components/animation-request/AnimationRequestDialog'
 import { ModalDialog } from '../../ModalDialog'
+import { Utility } from '../../Utilities'
+import { RigConfig } from '../../RigConfig'
 
 export class AnimationSearch extends EventTarget {
   private all_animations: AnimationWithState[] = []
@@ -421,6 +423,9 @@ export class AnimationSearch extends EventTarget {
       const was_checked: boolean = animation_clip.isChecked ?? false
       const checked_attribute = was_checked ? 'checked' : ''
 
+      // names can come from files the user loaded
+      const clean_name = Utility.escape_html(this.animation_name_clean(animation_clip.name))
+
       const is_custom_animation = animation_clip.metadata?.source_type === 'custom-import'
 
       // each skeleton type has its own folder of preview videos. custom imports have none
@@ -437,14 +442,14 @@ export class AnimationSearch extends EventTarget {
       const mirror_toggle_label = this.get_mirror_toggle_label(mirror_export_mode)
       return `
         <div class="${is_custom_animation ? 'anim-custom-item' : 'anim-item'}" data-animation-id="${animation_clip.id}" data-selected="${was_checked ? 'true' : 'false'}" data-mirror-mode="${mirror_export_mode}">
-          <button class="secondary-button play anim-play-button" data-action="play-animation" data-animation-id="${animation_clip.id}" aria-label="Play ${this.animation_name_clean(animation_clip.name)}">
+          <button class="secondary-button play anim-play-button" data-action="play-animation" data-animation-id="${animation_clip.id}" aria-label="Play ${clean_name}">
             ${custom_animation_badge_html}
             <div class="anim-preview-placeholder"${preview_data_src_attribute}></div>
           </button>
 
           <label class="styled-checkbox anim-row-checkbox">
-            <input type="checkbox" name="${animation_clip.name}" value="${animation_clip.id}" ${checked_attribute}>
-            <span class="anim-preview-label" title="${this.animation_name_clean(animation_clip.name)}">${this.animation_name_clean(animation_clip.name)}</span>
+            <input type="checkbox" name="${Utility.escape_html(animation_clip.name)}" value="${animation_clip.id}" ${checked_attribute}>
+            <span class="anim-preview-label" title="${clean_name}">${clean_name}</span>
           </label>
 
           <button
@@ -463,16 +468,24 @@ export class AnimationSearch extends EventTarget {
 
     // when searching, the results might be close but not what they want (e.g. "wall" but looking for "wall run")
     // so give them a way to request an animation at the end of the results
+    // animations can only be requested for the built-in rigs
+    const can_request = RigConfig.all.some(rig => rig.skeleton_type === this.skeleton_type)
+    const request_link_html = can_request
+      ? `<a href="#" class="request-animation-link" data-rig-type="${this.skeleton_type}">Request an animation</a>`
+      : ''
+    const request_tile_html = can_request
+      ? `<a href="#" class="request-animation-link anim-request-tile" data-rig-type="${this.skeleton_type}">
+        <span>Not finding what you want?</span>
+        <span class="anim-request-tile-action">Request an animation</span>
+      </a>`
+      : ''
     this.animation_list_container.innerHTML = `
       ${rows_html}
       <div class="no-animations-message">
         No animations found.
-        <a href="#" class="request-animation-link" data-rig-type="${this.skeleton_type}">Request an animation</a>
+        ${request_link_html}
       </div>
-      <a href="#" class="request-animation-link anim-request-tile" data-rig-type="${this.skeleton_type}">
-        <span>Not finding what you want?</span>
-        <span class="anim-request-tile-action">Request an animation</span>
-      </a>`
+      ${request_tile_html}`
 
     this.animation_list_container.querySelectorAll<HTMLElement>('[data-animation-id].anim-item, [data-animation-id].anim-custom-item').forEach((row_element) => {
       this.row_elements.set(row_element.getAttribute('data-animation-id') ?? '', row_element)

@@ -503,9 +503,10 @@ export class DOMUtilities {
   /**
    * Populate a <select> with one <option> per rig using skeleton display names.
    * Pass `include_placeholder = false` to omit the "Select a skeleton" entry.
+   * Pass `include_custom = true` to also list the rigs the user loaded from their own files.
    * Existing options are replaced.
    */
-  static populate_skeleton_select (select: HTMLSelectElement, include_placeholder = true): void {
+  static populate_skeleton_select (select: HTMLSelectElement, include_placeholder = true, include_custom = false): void {
     select.innerHTML = ''
     if (include_placeholder) {
       const placeholder = document.createElement('option')
@@ -518,6 +519,13 @@ export class DOMUtilities {
       option.value = rig.skeleton_type
       option.textContent = rig.rig_display_name
       select.appendChild(option)
+    }
+
+    if (include_custom && RigConfig.custom().length > 0) {
+      const group = document.createElement('optgroup')
+      group.label = 'My rigs'
+      RigConfig.custom().forEach(rig => { group.appendChild(new Option(rig.rig_display_name, rig.skeleton_type)) })
+      select.appendChild(group)
     }
   }
 
