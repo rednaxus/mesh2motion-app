@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { BufferGeometry, Float32BufferAttribute, LoadingManager, TextureLoader, Uint16BufferAttribute } from 'three'
+import { BufferGeometry, Float32BufferAttribute, LoadingManager, Matrix4, TextureLoader, Uint16BufferAttribute } from 'three'
 import { FBXTreeParser } from './FBXTreeParser'
 
 /** One vertex, influenced by the four clusters passed in. */
@@ -45,5 +45,26 @@ describe('FBXTreeParser.remapSkinIndices', () => {
     make_parser().remapSkinIndices(geometry, [0, 1])
 
     expect(Array.from(geometry.attributes.skinWeight.array)).toEqual([0, 0, 0, 0])
+  })
+})
+
+describe('FBXTreeParser.buildSkeleton', () => {
+  it('gives meshes that share a bone the same instance', () => {
+    const raw_bone = (ID: number): object => ({ ID, transformLink: new Matrix4() })
+    const skeletons: Record<string, { rawBones: object[], bones: unknown[] }> = {
+      1: { rawBones: [raw_bone(10)], bones: [] },
+      2: { rawBones: [raw_bone(20), raw_bone(21)], bones: [] }
+    }
+
+    const bone = make_parser().buildSkeleton({ parents: [{ ID: 10 }, { ID: 21 }] }, skeletons, 5, 'Hips')
+
+    expect(bone?.name).toBe('Hips')
+    expect(bone?.children).toHaveLength(0)
+    expect(skeletons[1].bones[0]).toBe(bone)
+    expect(skeletons[2].bones[1]).toBe(bone)
+  })
+
+  it('returns null for a node no skin uses', () => {
+    expect(make_parser().buildSkeleton({ parents: [{ ID: 10 }] }, {}, 5, 'Hips')).toBeNull()
   })
 })

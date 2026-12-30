@@ -5,9 +5,10 @@ import { type ParsedBoneName } from './interfaces/ParsedBoneName'
  * Rig namespace prefixes that appear as a single glued-on chunk. Stripped from the
  * raw string before tokenizing, because tokenizing them first would produce junk:
  * "Bip01" would split into "bip" + "01" and the "01" would be mistaken for a
- * segment index.
+ * segment index. Mixamo numbers its namespace on some characters ("mixamorig5:Hips"),
+ * and the FBX loader drops the colon.
  */
-const GLUED_PREFIXES = /^(mixamorig|valvebiped|bip001|bip01|ccbase|cc_base)[-_.\s]?/i
+const GLUED_PREFIXES = /^(mixamorig\d*|valvebiped|bip001|bip01|ccbase|cc_base)[-_.\s]?/i
 
 /**
  * Shorter prefixes that only count as a prefix when followed by a separator, so a

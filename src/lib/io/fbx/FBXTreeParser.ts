@@ -951,6 +951,9 @@ class FBXTreeParser {
 
     }
 
+    // Creates the bone for a model node that is part of a skin, or null if it is not.
+    // Meshes that share a bone all get the same instance. Their bind poses can still
+    // differ, because bindSkeleton takes the bone inverses from each skin's own clusters.
     buildSkeleton (relationships: any, skeletons: any, id: number, name: any): Bone | null {
 
         let bone: any = null;
@@ -965,26 +968,17 @@ class FBXTreeParser {
 
                     if (rawBone.ID === parent.ID) {
 
-                        const subBone = bone;
-                        bone = new Bone();
+                        if (bone === null) {
 
-                        bone.matrixWorld.copy(rawBone.transformLink);
-
-                        // set name and id here - otherwise in cases where "subBone" is created it will not have a name / id
-
-                        bone.name = name ? PropertyBinding.sanitizeNodeName(name) : '';
-                        bone.userData.originalName = name;
-                        bone.ID = id;
-
-                        skeleton.bones[i] = bone;
-
-                        // In cases where a bone is shared between multiple meshes
-                        // duplicate the bone here and add it as a child of the first bone
-                        if (subBone !== null) {
-
-                            bone.add(subBone);
+                            bone = new Bone();
+                            bone.matrixWorld.copy(rawBone.transformLink);
+                            bone.name = name ? PropertyBinding.sanitizeNodeName(name) : '';
+                            bone.userData.originalName = name;
+                            bone.ID = id;
 
                         }
+
+                        skeleton.bones[i] = bone;
 
                     }
 

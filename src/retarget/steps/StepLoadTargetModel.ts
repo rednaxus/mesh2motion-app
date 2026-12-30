@@ -5,6 +5,7 @@ import { MultiRootSkeletonResolver } from '../MultiRootSkeletonResolver.ts'
 import { type RootBoneChain } from '../interfaces/RootBoneChain'
 import { RetargetUtils } from '../RetargetUtils.ts'
 import { RootBoneSelectionDialog } from '../RootBoneSelectionDialog.ts'
+import { SharedSkeletonResolver } from '../SharedSkeletonResolver.ts'
 import { TargetBoneTreeDialog } from '../TargetBoneTreeDialog.ts'
 
 /**
@@ -158,6 +159,9 @@ export class StepLoadTargetModel extends EventTarget {
   }
 
   private process_retargetable_model (retargetable_meshes: Scene): void {
+    // everything after this reads the bones from the first skinned mesh, so make sure it has all of them
+    SharedSkeletonResolver.unify_skeletons(retargetable_meshes)
+
     // we have valid skinned mesh(s). The could be very large though,
     // we let's check to see how large everything is
     const bounding_box = new Box3().setFromObject(retargetable_meshes)
